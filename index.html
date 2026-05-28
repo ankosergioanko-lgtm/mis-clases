@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mis Clases" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Mis Clases</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #ededea;
+      --text: #1a1a18;
+      --text2: #6b6b67;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --green: #1D9E75;
+      --green-bg: #E1F5EE;
+      --green-text: #085041;
+      --amber-bg: #FAEEDA;
+      --amber-text: #633806;
+      --amber-border: #BA7517;
+      --blue-bg: #E6F1FB;
+      --blue-text: #0C447C;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg2: #252523;
+        --bg3: #2e2e2b;
+        --text: #f0efe8;
+        --text2: #9a9a94;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.2);
+        --green-bg: #04342C;
+        --green-text: #9FE1CB;
+        --amber-bg: #412402;
+        --amber-text: #FAC775;
+        --amber-border: #854F0B;
+        --blue-bg: #042C53;
+        --blue-text: #B5D4F4;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg2);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .topbar {
+      background: var(--bg);
+      border-bottom: 0.5px solid var(--border);
+      padding: 16px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .clase-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select {
+      flex: 1;
+      height: 40px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      padding: 0 10px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-btn:active { opacity: 0.6; }
+    .icon-btn.danger { color: #E24B4A; }
+
+    .nueva-clase-panel {
+      display: none;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .nueva-clase-panel input {
+      flex: 1;
+    }
+
+    input[type="text"] {
+      height: 40px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      padding: 0 12px;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(29,158,117,0.15);
+    }
+
+    input::placeholder { color: var(--text2); }
+
+    button.primary {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button.primary:active { opacity: 0.8; }
+
+    .content { padding: 12px 16px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 2px;
+    }
+
+    .stat .value {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+
+    .alumno-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alumno-card.pagado { border-color: var(--green); border-width: 1px; }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .alumno-info { flex: 1; min-width: 0; }
+
+    .alumno-info .nombre {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pago-btn {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1px solid;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pago-btn.pendiente {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .pago-btn.pagado-pill {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green);
+    }
+
+    .del-btn {
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .del-btn:active { color: #E24B4A; }
+
+    .empty {
+      text-align: center;
+      font-size: 15px;
+      color: var(--text2);
+      padding: 3rem 1rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>Mis clases</h1>
+    <div class="clase-row">
+      <select id="claseSelect"></select>
+      <button class="icon-btn" id="showAddClase" title="Nueva clase" aria-label="Nueva clase">
+        <i class="ti ti-plus"></i>
+      </button>
+      <button class="icon-btn danger" id="delClaseBtn" title="Eliminar clase" aria-label="Eliminar clase">
+        <i class="ti ti-trash"></i>
+      </button>
+    </div>
+    <div class="nueva-clase-panel" id="nuevaClaseRow">
+      <input type="text" id="nuevaClaseInput" placeholder="Ej: Jueves 5 junio 18h" />
+      <button class="primary" id="guardarClaseBtn">Guardar</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Reservados</div>
+        <div class="value" id="totalReservados">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Pagado hoy</div>
+        <div class="value" id="totalPagados">0</div>
+      </div>
+    </div>
+
+    <div class="add-row">
+      <input type="text" id="igInput" placeholder="@instagram o nombre" />
+      <button class="primary" id="addBtn">Añadir</button>
+    </div>
+
+    <div class="list" id="lista"></div>
+  </div>
+
+  <script>
+    let data = JSON.parse(localStorage.getItem('misclases_v1') || 'null') || {
+      clases: [{ id: 1, nombre: 'Mi primera clase', alumnos: [] }],
+      claseActual: 1,
+      nextClaseId: 2,
+      nextAlumnoId: 1
+    };
+
+    function save() {
+      try { localStorage.setItem('misclases_v1', JSON.stringify(data)); } catch(e) {}
+    }
+
+    function getClase() {
+      return data.clases.find(c => c.id === data.claseActual) || data.clases[0];
+    }
+
+    function initials(nombre) {
+      const clean = nombre.replace('@','');
+      const parts = clean.split(/[\s_]+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0,2).toUpperCase();
+    }
+
+    function renderSelect() {
+      const sel = document.getElementById('claseSelect');
+      sel.innerHTML = '';
+      data.clases.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.nombre;
+        if (c.id === data.claseActual) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function render() {
+      renderSelect();
+      const clase = getClase();
+      const alumnos = clase ? clase.alumnos : [];
+      const pagados = alumnos.filter(a => a.pagado).length;
+      document.getElementById('totalReservados').textContent = alumnos.length;
+      document.getElementById('totalPagados').textContent = pagados;
+
+      const lista = document.getElementById('lista');
+      if (!alumnos.length) {
+        lista.innerHTML = '<div class="empty">Sin reservados todavía.<br>Añade a alguien arriba.</div>';
+        return;
+      }
+      lista.innerHTML = '';
+      alumnos.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'alumno-card' + (a.pagado ? ' pagado' : '');
+        card.innerHTML = `
+          <div class="avatar">${initials(a.nombre)}</div>
+          <div class="alumno-info">
+            <div class="nombre">${a.nombre}</div>
+          </div>
+          <button class="pago-btn ${a.pagado ? 'pagado-pill' : 'pendiente'}" data-id="${a.id}">
+            ${a.pagado ? '✓ Pagado' : 'Pendiente'}
+          </button>
+          <button class="del-btn" data-del="${a.id}" aria-label="Eliminar">
+            <i class="ti ti-x"></i>
+          </button>
+        `;
+        lista.appendChild(card);
+      });
+
+      lista.querySelectorAll('.pago-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.dataset.id);
+          const alumno = getClase().alumnos.find(a => a.id === id);
+          if (alumno) { alumno.pagado = !alumno.pagado; save(); render(); }
+        });
+      });
+
+      lista.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = parseInt(btn.dataset.del);
+          const clase = getClase();
+          clase.alumnos = clase.alumnos.filter(a => a.id !== id);
+          save(); render();
+        });
+      });
+    }
+
+    document.getElementById('claseSelect').addEventListener('change', function() {
+      data.claseActual = parseInt(this.value);
+      save(); render();
+    });
+
+    document.getElementById('showAddClase').addEventListener('click', () => {
+      const row = document.getElementById('nuevaClaseRow');
+      const visible = row.style.display === 'flex';
+      row.style.display = visible ? 'none' : 'flex';
+      if (!visible) document.getElementById('nuevaClaseInput').focus();
+    });
+
+    document.getElementById('guardarClaseBtn').addEventListener('click', () => {
+      const input = document.getElementById('nuevaClaseInput');
+      const nombre = input.value.trim();
+      if (!nombre) return;
+      const nueva = { id: data.nextClaseId++, nombre, alumnos: [] };
+      data.clases.push(nueva);
+      data.claseActual = nueva.id;
+      input.value = '';
+      document.getElementById('nuevaClaseRow').style.display = 'none';
+      save(); render();
+    });
+
+    document.getElementById('nuevaClaseInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('guardarClaseBtn').click();
+    });
+
+    document.getElementById('delClaseBtn').addEventListener('click', () => {
+      if (data.clases.length <= 1) { alert('Debe haber al menos una clase.'); return; }
+      const clase = getClase();
+      if (!confirm(`¿Eliminar "${clase.nombre}" y todos sus reservados?`)) return;
+      data.clases = data.clases.filter(c => c.id !== data.claseActual);
+      data.claseActual = data.clases[0].id;
+      save(); render();
+    });
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const input = document.getElementById('igInput');
+      const nombre = input.value.trim();
+      if (!nombre) return;
+      getClase().alumnos.push({ id: data.nextAlumnoId++, nombre, pagado: false });
+      input.value = '';
+      save(); render();
+      input.focus();
+    });
+
+    document.getElementById('igInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('addBtn').click();
+    });
+
+    render();
+  </script>
+</body>
+</html>
